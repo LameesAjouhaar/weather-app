@@ -27,3 +27,10 @@ export interface CachedWeather {
   timestamp: number;
   data: WeatherApiResponse;
 }
+
+export interface WeatherDetails {
+  location: string;
+  country: string;
+  localTime: string;
+  timeline: WeatherDay[];
+}
