@@ -1,56 +1,49 @@
-import { useState } from 'react';
-
+// src/features/weather/hooks/useWeather.ts
+import { useState, useEffect, useCallback } from 'react';
 import { fetchWeather } from '../api/weatherApi';
 import { buildWeatherTimeline } from '../services/weatherTimelineService';
-
-import type {
-  WeatherDay,
-  WeatherDetails,
-} from '../types/weather';
+import type { WeatherDetails, WeatherDay, WeatherApiResponse } from '../types/weather';
+import {
+  defaultLocation,
+} from '../../../config/constants';
 
 export function useWeather() {
-  const [weather, setWeather] =
-    useState<WeatherDetails | null>(null);
+  const [weather, setWeather] = useState<WeatherDetails | null>(null);
+  const [selectedDay, setSelectedDay] = useState<WeatherDay | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fullApiResponse, setFullApiResponse] = useState<WeatherApiResponse | null>(null);
+  
 
-  const [selectedDay, setSelectedDay] =
-    useState<WeatherDay | null>(null);
-
-  const [loading, setLoading] =
-    useState(false);
-
-  const [error, setError] =
-    useState<string | null>(null);
-
-  const searchWeather = async (
-    location: string
-  ) => {
+  const loadWeather = useCallback(async (location: string) => {
     try {
       setLoading(true);
       setError(null);
 
-      const response =
-        await fetchWeather(location);
+      const response = await fetchWeather(location);
+      setFullApiResponse(response);
 
-      const weatherData =
-        buildWeatherTimeline(response);
-
+      const weatherData = buildWeatherTimeline(response);
       setWeather(weatherData);
-
-      setSelectedDay(
-        weatherData.timeline.find(
-          (item) => item.type === 'current'
-        ) ?? null
-      );
+      setSelectedDay(weatherData.timeline.find(item => item.type === 'current') ?? null);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to load weather'
-      );
+      setError(err instanceof Error ? err.message : 'Unable to load weather');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+ 
+  useEffect(() => {
+    loadWeather(defaultLocation);
+  }, [loadWeather]);
+
+  const searchWeather = useCallback((location: string) => loadWeather(location), [loadWeather]);
+
+  const resetWeather = useCallback(() => {
+    setError(null);
+    loadWeather(defaultLocation);
+  }, [loadWeather]);
 
   return {
     weather,
@@ -59,5 +52,7 @@ export function useWeather() {
     error,
     searchWeather,
     setSelectedDay,
+    resetWeather,
+    fullApiResponse,
   };
 }

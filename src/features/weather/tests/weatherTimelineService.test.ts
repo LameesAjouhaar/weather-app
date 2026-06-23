@@ -11,6 +11,7 @@ describe('buildWeatherTimeline', () => {
         humidity: 50,
         wind_speed: 15,
         feelslike: 22,
+   
       },
       location: {
         name: 'Cape Town',
@@ -31,6 +32,7 @@ describe('buildWeatherTimeline', () => {
         humidity: 50,
         wind_speed: 15,
         feelslike: 22,
+   
       },
       location: {
         name: 'Cape Town',
@@ -55,6 +57,7 @@ describe('buildWeatherTimeline', () => {
         humidity: 50,
         wind_speed: 15,
         feelslike: 22,
+    
       },
       location: {
         name: 'Cape Town',

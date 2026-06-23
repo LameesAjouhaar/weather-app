@@ -8,10 +8,12 @@ import { useState } from 'react';
 
 interface Props {
   onSearch: (location: string) => void;
+  onReset: () => void;
 }
 
 export function SearchBar({
   onSearch,
+  onReset,
 }: Props) {
   const [location, setLocation] =
     useState('');
@@ -20,6 +22,11 @@ export function SearchBar({
     if (!location.trim()) return;
 
     onSearch(location);
+  };
+
+  const handleReset = () => {
+    setLocation('');
+    onReset();
   };
 
   return (
@@ -38,6 +45,13 @@ export function SearchBar({
       >
         Search
       </Button>
+
+    <Button 
+      onClick={handleReset} 
+      colorScheme="gray" 
+      variant="outline">
+      Clear
+    </Button>
     </HStack>
   );
 }

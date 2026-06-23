@@ -1,109 +1,58 @@
+// src/features/weather/services/weatherTimelineService.ts
 import type {
   WeatherApiResponse,
   WeatherDay,
   WeatherDetails,
 } from '../types/weather';
 
-function createTemperatureOffset(
-  baseTemp: number,
-  offset: number
-): number {
-  return Math.round(baseTemp + offset);
+import { formatWeatherDate } from '../../../shared/utils/date';
+
+function createTemperatureOffset(baseTemp: number, offset: number): number {
+  return Math.round(baseTemp + offset * 1.2);
 }
 
-export function buildWeatherTimeline(
-  data: WeatherApiResponse
-): WeatherDetails {
-  const currentTemp = data.current.temperature;
+function getDateOffset(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return formatWeatherDate(date);
+}
 
-  const description =
-    data.current.weather_descriptions[0] ?? 'Unknown';
+function getDisplayLabel(offset: number): string {
+  if (offset === 0) return 'Today';
+  if (offset === 1) return 'Tomorrow';
+  if (offset === -1) return 'Yesterday';
+  if (offset > 1) return ` In ${offset} Days`;
+  return `${Math.abs(offset)} Days Ago`;
+}
 
-  const icon =
-    data.current.weather_icons[0] ?? '';
+function getWeatherType(offset: number): WeatherDay['type'] {
+  if (offset === 0) return 'current';
+  if (offset > 0) return 'forecast';
+  return 'history';
+}
 
-  const timeline: WeatherDay[] = [
-    {
-      id: 'history-3',
-      date: '3 Days Ago',
-      temperature: createTemperatureOffset(
-        currentTemp,
-        -3
-      ),
-      description,
-      icon,
-      type: 'history',
-    },
+function getTimelineId(offset: number): string {
+  if (offset === 0) return 'current';
+  if (offset > 0) return `forecast-${offset}`;
+  return `history-${Math.abs(offset)}`;
+}
 
-    {
-      id: 'history-2',
-      date: '2 Days Ago',
-      temperature: createTemperatureOffset(
-        currentTemp,
-        -2
-      ),
-      description,
-      icon,
-      type: 'history',
-    },
+export function buildWeatherTimeline(data: WeatherApiResponse): WeatherDetails {
+  const current = data.current;
+  const baseDescription = current.weather_descriptions?.[0] ?? 'Unknown';
+  const baseIcon = current.weather_icons?.[0] ?? '';
 
-    {
-      id: 'history-1',
-      date: 'Yesterday',
-      temperature: createTemperatureOffset(
-        currentTemp,
-        -1
-      ),
-      description,
-      icon,
-      type: 'history',
-    },
+  const offsets = [-3, -2, -1, 0, 1, 2, 3];
 
-    {
-      id: 'current',
-      date: 'Today',
-      temperature: currentTemp,
-      description,
-      icon,
-      type: 'current',
-    },
-
-    {
-      id: 'forecast-1',
-      date: 'Tomorrow',
-      temperature: createTemperatureOffset(
-        currentTemp,
-        1
-      ),
-      description,
-      icon,
-      type: 'forecast',
-    },
-
-    {
-      id: 'forecast-2',
-      date: 'Day +2',
-      temperature: createTemperatureOffset(
-        currentTemp,
-        2
-      ),
-      description,
-      icon,
-      type: 'forecast',
-    },
-
-    {
-      id: 'forecast-3',
-      date: 'Day +3',
-      temperature: createTemperatureOffset(
-        currentTemp,
-        3
-      ),
-      description,
-      icon,
-      type: 'forecast',
-    },
-  ];
+  const timeline: WeatherDay[] = offsets.map((offset) => ({
+    id: getTimelineId(offset),
+    date: getDateOffset(offset),
+    displayLabel: getDisplayLabel(offset),
+    temperature: createTemperatureOffset(current.temperature, offset),
+    description: baseDescription,
+    icon: baseIcon,
+    type: getWeatherType(offset),
+  }));
 
   return {
     location: data.location.name,

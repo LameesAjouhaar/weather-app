@@ -33,7 +33,7 @@ export async function fetchWeather(
 
   const data = await response.json();
 
-  if (data.error) {
+  if (data.error || data.success === false) {
     throw new Error(
       data.error.info || 'Weather API error'
     );

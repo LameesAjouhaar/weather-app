@@ -3,7 +3,7 @@ import {
   Image,
   Text,
 } from '@chakra-ui/react';
-
+import { keyframes } from '@emotion/react';
 
 import type {
   WeatherDay,
@@ -17,6 +17,15 @@ interface Props {
   ) => void;
 }
 
+const scaleUp = keyframes`
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+`;
+
 export function WeatherCard({
   day,
   selected,
@@ -25,7 +34,6 @@ export function WeatherCard({
   return (
     <Box
       p={4}
-      borderWidth="1px"
       borderRadius="lg"
       cursor="pointer"
       bg={
@@ -36,6 +44,16 @@ export function WeatherCard({
       onClick={() =>
         onSelect(day)
       }
+      borderColor={selected ? 'blue.400' : 'gray.200'}
+      borderWidth={selected ? '2px' : '1px'}
+      transition="all 0.2s ease-in-out"
+      _hover={{
+        animation: `${scaleUp} 0.2s ease-in-out forwards`,
+        boxShadow: 'md',
+      }}
+      _active={{
+        transform: 'scale(0.98)',
+      }}
     >
       <Text fontWeight="bold">
         {day.date}

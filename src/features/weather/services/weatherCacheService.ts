@@ -3,7 +3,9 @@ import type {
   WeatherApiResponse,
 } from '../types/weather';
 
-const CACHE_DURATION = 30 * 60 * 1000;
+import {
+  cacheDuration,
+} from '../../../config/constants';
 
 export const weatherCacheService = {
   get(location: string): WeatherApiResponse | null {
@@ -19,7 +21,7 @@ export const weatherCacheService = {
       const parsed: CachedWeather = JSON.parse(cached);
 
       const isExpired =
-        Date.now() - parsed.timestamp > CACHE_DURATION;
+        Date.now() - parsed.timestamp > cacheDuration;
 
       if (isExpired) {
         localStorage.removeItem(cacheKey);
@@ -44,9 +46,13 @@ export const weatherCacheService = {
       data,
     };
 
+    try {
     localStorage.setItem(
-      cacheKey,
-      JSON.stringify(payload)
+    cacheKey,
+    JSON.stringify(payload)
     );
+  } catch {
+  // Ignore storage quota issues
+}
   },
 };
