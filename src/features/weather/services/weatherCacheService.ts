@@ -1,45 +1,36 @@
-import type {
-  CachedWeather,
-  WeatherApiResponse,
-} from '../types/weather';
+import type { CachedWeather, WeatherApiResponse } from '../types/weather';
+import { cacheDuration } from '../../../config/constants';
+import { createWeatherCacheKey } from '../../../shared/utils/createWeatherCacheKey';
 
-import {
-  cacheDuration,
-} from '../../../config/constants';
+function isExpired(timestamp: number): boolean {
+  return Date.now() - timestamp > cacheDuration;
+}
 
 export const weatherCacheService = {
   get(location: string): WeatherApiResponse | null {
-    const cacheKey = `weather-${location.toLowerCase()}`;
+    const cacheKey = createWeatherCacheKey(location);
 
     const cached = localStorage.getItem(cacheKey);
-
-    if (!cached) {
-      return null;
-    }
+    if (!cached) return null;
 
     try {
       const parsed: CachedWeather = JSON.parse(cached);
 
-      const isExpired =
-        Date.now() - parsed.timestamp > cacheDuration;
-
-      if (isExpired) {
+      if (isExpired(parsed.timestamp)) {
         localStorage.removeItem(cacheKey);
         return null;
       }
 
       return parsed.data;
     } catch {
+      console.warn('[WeatherCache] Failed to parse cached data');
       localStorage.removeItem(cacheKey);
       return null;
     }
   },
 
-  set(
-    location: string,
-    data: WeatherApiResponse
-  ): void {
-    const cacheKey = `weather-${location.toLowerCase()}`;
+  set(location: string, data: WeatherApiResponse): void {
+    const cacheKey = createWeatherCacheKey(location);
 
     const payload: CachedWeather = {
       timestamp: Date.now(),
@@ -47,12 +38,9 @@ export const weatherCacheService = {
     };
 
     try {
-    localStorage.setItem(
-    cacheKey,
-    JSON.stringify(payload)
-    );
-  } catch {
-  // Ignore storage quota issues
-}
+      localStorage.setItem(cacheKey, JSON.stringify(payload));
+    } catch {
+      console.warn('[WeatherCache] Storage quota exceeded or unavailable');
+    }
   },
 };

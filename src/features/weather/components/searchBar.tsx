@@ -1,27 +1,24 @@
-import {
-  Button,
-  HStack,
-  Input,
-} from '@chakra-ui/react';
-
+import { Button, HStack, Input, FormControl } from '@chakra-ui/react';
 import { useState } from 'react';
 
 interface Props {
   onSearch: (location: string) => void;
   onReset: () => void;
+  isLoading?: boolean;
 }
 
 export function SearchBar({
   onSearch,
   onReset,
+  isLoading = false,
 }: Props) {
-  const [location, setLocation] =
-    useState('');
+  const [location, setLocation] = useState('');
 
   const handleSearch = () => {
-    if (!location.trim()) return;
+    const trimmed = location.trim();
+    if (!trimmed) return;
 
-    onSearch(location);
+    onSearch(trimmed);
   };
 
   const handleReset = () => {
@@ -29,29 +26,40 @@ export function SearchBar({
     onReset();
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
+
   return (
-    <HStack>
-      <Input
-        placeholder="Search location"
-        value={location}
-        onChange={(e) =>
-          setLocation(e.target.value)
-        }
-      />
+    <HStack as="form" onSubmit={(e) => e.preventDefault()}>
+      <FormControl>
+        <Input
+          placeholder="Search location"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          onKeyDown={handleKeyDown}
+          aria-label="Search location"
+        />
+      </FormControl>
 
       <Button
         onClick={handleSearch}
         colorScheme="blue"
+        isDisabled={isLoading}
       >
         Search
       </Button>
 
-    <Button 
-      onClick={handleReset} 
-      colorScheme="gray" 
-      variant="outline">
-      Clear
-    </Button>
+      <Button
+        onClick={handleReset}
+        colorScheme="gray"
+        variant="outline"
+        isDisabled={isLoading}
+      >
+        Clear
+      </Button>
     </HStack>
   );
 }

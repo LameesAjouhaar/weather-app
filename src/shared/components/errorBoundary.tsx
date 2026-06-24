@@ -12,37 +12,50 @@ interface Props {
 }
 
 interface State {
-  hasError: boolean;
   error: Error | null;
 }
 
 export class ErrorBoundary extends React.Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { error: null };
   }
 
   static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
+    return { error };
   }
 
   componentDidCatch(error: Error) {
     console.error('Error caught by boundary:', error);
   }
 
+  handleReset = () => {
+    this.setState({ error: null });
+  };
+
   render() {
-    if (this.state.hasError) {
+    if (this.state.error) {
       return (
-        <Box p={8} minH="100vh" bg="red.50">
+        <Box p={8} minH="100vh" bg="gray.50">
           <VStack spacing={4} align="flex-start">
-            <Heading color="red.700">
-              ⚠️ Something went wrong
+            <Heading color="red.600">
+              Something went wrong
             </Heading>
-            <Text color="red.600">
-              {this.state.error?.message || 'An unexpected error occurred'}
+
+            <Text color="gray.700">
+              {this.state.error.message ||
+                'An unexpected error occurred'}
             </Text>
+
             <Button
-              colorScheme="red"
+              colorScheme="blue"
+              onClick={this.handleReset}
+            >
+              Try Again
+            </Button>
+
+            <Button
+              variant="outline"
               onClick={() => window.location.reload()}
             >
               Reload Application
