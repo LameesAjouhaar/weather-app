@@ -1,8 +1,6 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
 
-// ---------------------------
-// MOCKS (must be before import)
-// ---------------------------
+
 jest.mock('../../api/weatherApi', () => ({
   fetchWeather: jest.fn(),
 }));
@@ -11,17 +9,13 @@ jest.mock('../../services/weatherTimelineService', () => ({
   buildWeatherTimeline: jest.fn(),
 }));
 
-// ---------------------------
-// Imports
-// ---------------------------
+
 import { useWeather } from '../../hooks/useWeather';
 import { fetchWeather } from '../../api/weatherApi';
 import { buildWeatherTimeline } from '../../services/weatherTimelineService';
 import { defaultLocation } from '../../../../config/constants';
 
-// ---------------------------
-// Typed mocks
-// ---------------------------
+
 const mockedFetchWeather =
   fetchWeather as jest.MockedFunction<typeof fetchWeather>;
 
@@ -49,9 +43,7 @@ describe('useWeather', () => {
     jest.clearAllMocks();
   });
 
-  // ---------------------------
-  // 1. Default load on mount
-  // ---------------------------
+ 
   it('loads weather automatically using default location', async () => {
     mockedFetchWeather.mockResolvedValue(mockApiResponse);
     mockedBuildWeatherTimeline.mockReturnValue(mockWeatherData);
@@ -71,9 +63,7 @@ describe('useWeather', () => {
     expect(result.current.selectedDay?.type).toBe('current');
   });
 
-  // ---------------------------
-  // 2. Search functionality
-  // ---------------------------
+  
   it('fetches weather when searching a location', async () => {
     mockedFetchWeather.mockResolvedValue(mockApiResponse);
     mockedBuildWeatherTimeline.mockReturnValue(mockWeatherData);
@@ -87,9 +77,6 @@ describe('useWeather', () => {
     expect(mockedFetchWeather).toHaveBeenCalledWith('London');
   });
 
-  // ---------------------------
-  // 3. Empty input validation
-  // ---------------------------
   it('returns validation error for empty location', async () => {
     const { result } = renderHook(() => useWeather());
 
@@ -100,9 +87,7 @@ describe('useWeather', () => {
     expect(result.current.error).toBe('Location is required');
   });
 
-  // ---------------------------
-  // 4. API error handling
-  // ---------------------------
+
   it('handles API failure gracefully', async () => {
     mockedFetchWeather.mockRejectedValue(new Error('API failure'));
 
@@ -117,9 +102,7 @@ describe('useWeather', () => {
     });
   });
 
-  // ---------------------------
-  // 5. Reset behaviour
-  // ---------------------------
+ 
   it('resets weather to default location', async () => {
     mockedFetchWeather.mockResolvedValue(mockApiResponse);
     mockedBuildWeatherTimeline.mockReturnValue(mockWeatherData);
@@ -133,9 +116,7 @@ describe('useWeather', () => {
     expect(mockedFetchWeather).toHaveBeenCalledWith(defaultLocation);
   });
 
-  // ---------------------------
-  // 6. Selected day logic
-  // ---------------------------
+ 
   it('selects current day when available', async () => {
     mockedFetchWeather.mockResolvedValue(mockApiResponse);
 

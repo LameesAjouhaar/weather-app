@@ -31,98 +31,126 @@ function App() {
 
   return (
     <ErrorBoundary>
-      <Container maxW="container.xl" py={8} data-testid="app-container">
-        <Stack spacing={6}>
+      
+      <Box minH="100vh" bg="gray.50" py={8}>
+        <Container maxW="container.xl" data-testid="app-container">
+          <Stack spacing={8}>
 
-          {/* HEADER */}
-          <Box>
-            <Heading>Weather Forecast</Heading>
-
-            <Text color="gray.600" mt={1}>
-              Current conditions, forecast and historical weather.
-            </Text>
-          </Box>
-
-          {/* SEARCH */}
-          <Box maxW="500px" data-testid="weather-search">
-            <SearchBar
-              onSearch={searchWeather}
-              onReset={resetWeather}
-            />
-          </Box>
-
-          {/* LOADING */}
-          {loading && (
-            <Center py={10} data-testid="loading-state">
-              <Spinner size="xl" />
-            </Center>
-          )}
-
-          {/* ERROR */}
-          {error && (
-            <Box
-              data-testid="error-message"
-              p={4}
-              bg="red.50"
-              borderRadius="md"
-              borderLeft="4px"
-              borderLeftColor="red.400"
-            >
-              <Text color="red.800">❌ {error}</Text>
+           
+            <Box>
+              <Heading size="lg" letterSpacing="tight" color="gray.900" fontWeight="bold">
+                Weather Forecast
+              </Heading>
+              <Text color="gray.500" mt={1} fontSize="sm">
+                Current conditions, forecast and historical weather insights.
+              </Text>
             </Box>
-          )}
 
-          {/* WEATHER CONTENT */}
-          {!loading && !error && weather && selectedDay && (
-            <Box data-testid="weather-card">
-              <Grid
-                templateColumns={{
-                  base: '1fr',
-                  lg: '3fr 1.2fr',
-                }}
-                gap={6}
-                alignItems="start"
-              >
-                <GridItem>
-                  <ScaleFade
-                    initialScale={0.95}
-                    in={Boolean(selectedDay)}
+        
+            <Box data-testid="weather-search" width="100%">
+              <SearchBar
+                onSearch={searchWeather}
+                onReset={resetWeather}
+              />
+            </Box>
+
+          
+            <Grid
+              templateColumns={{
+                base: '1fr',
+                lg: '2.5fr 1fr',
+              }}
+              gap={8}
+              alignItems="start"
+            >
+        
+             
+              <GridItem>
+                <Stack spacing={6} width="100%">
+
+             
+                  {loading && (
+                    <Center py={12} data-testid="loading-state">
+                      <Spinner size="xl" color="blue.500" thickness="4px" />
+                    </Center>
+                  )}
+
+               
+                  {error && (
+                    <Box
+                      data-testid="error-message"
+                      p={4}
+                      bg="red.50"
+                      borderRadius="lg"
+                      borderWidth="1px"
+                      borderColor="red.200"
+                    >
+                      <Text color="red.800" fontSize="sm" fontWeight="medium">❌ {error}</Text>
+                    </Box>
+                  )}
+
+               
+                  {!loading && !error && weather && selectedDay && (
+                    <Box 
+                      data-testid="weather-card" 
+                      width="100%"
+                      bg="white"
+                      borderRadius="xl"
+                      borderWidth="1px"
+                      borderColor="gray.200"
+                      boxShadow="sm" 
+                      overflow="hidden"
+                    >
+                      <ScaleFade initialScale={0.97} in={Boolean(selectedDay)}>
+                        <WeatherDetails
+                          day={selectedDay}
+                          location={weather.location}
+                          country={weather.country}
+                          current={fullApiResponse?.current}
+                        />
+                      </ScaleFade>
+                    </Box>
+                  )}
+                </Stack>
+              </GridItem>
+
+             
+              <GridItem width="100%">
+                {!loading && !error && weather && selectedDay && (
+                  <Box 
+                    data-testid="weather-timeline" 
+                    maxW={{ base: '100%', lg: '280px' }} 
+                    width="100%"
+                    ml="auto"
+                 
+                    mt={{ base: 0, lg: "12px" }} 
                   >
-                    <WeatherDetails
-                      day={selectedDay}
-                      location={weather.location}
-                      country={weather.country}
-                      current={fullApiResponse?.current}
-                    />
-                  </ScaleFade>
-                </GridItem>
-
-                <GridItem>
-                  <Box data-testid="weather-timeline">
+                 
+                    <Text 
+                      fontSize="xs" 
+                      fontWeight="bold" 
+                      color="#c084fc" 
+                      textTransform="uppercase" 
+                      letterSpacing="wider" 
+                      mb={3}
+                      display={{ base: 'none', lg: 'block' }}
+                    >
+                      Forecast Timeline
+                    </Text>
+                    
                     <WeatherGrid
                       days={weather.timeline}
                       selectedDay={selectedDay}
                       onSelect={setSelectedDay}
                     />
                   </Box>
-                </GridItem>
-              </Grid>
-            </Box>
-          )}
+                )}
+              </GridItem>
+            </Grid>
 
-          {/* EMPTY STATE */}
-          {!loading &&
-            !error &&
-            weather &&
-            !weather.timeline.length && (
-              <Center py={10} data-testid="empty-state">
-                <Text color="gray.500">
-                  No weather data available
-                </Text>
-              </Center>
-            )}
-        </Stack>
-      </Container>
+          </Stack>
+        </Container>
+      </Box>
     </ErrorBoundary>
   );
 }

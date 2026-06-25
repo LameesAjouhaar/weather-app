@@ -25,9 +25,7 @@ describe('Weather Cache Service', () => {
     jest.restoreAllMocks();
   });
 
-  // ----------------------------
-  // GET - valid cache
-  // ----------------------------
+  
   it('should return cached weather data when valid cache exists', () => {
     const timestamp = Date.now();
 
@@ -46,18 +44,14 @@ describe('Weather Cache Service', () => {
     expect(result).toEqual(mockData);
   });
 
-  // ----------------------------
-  // GET - no cache
-  // ----------------------------
+
   it('should return null when no cached data exists', () => {
     const result = weatherCacheService.get(mockLocation);
 
     expect(result).toBeNull();
   });
 
-  // ----------------------------
-  // GET - expired cache
-  // ----------------------------
+  
   it('should remove and return null when cached data is expired', () => {
     const oldTimestamp = Date.now() - 999999999;
 
@@ -75,9 +69,7 @@ describe('Weather Cache Service', () => {
     expect(localStorage.getItem(mockKey)).toBeNull();
   });
 
-  // ----------------------------
-  // GET - corrupted cache
-  // ----------------------------
+
   it('should handle corrupted cache and remove invalid data', () => {
     localStorage.setItem(mockKey, 'invalid-json');
 
@@ -86,9 +78,7 @@ describe('Weather Cache Service', () => {
     expect(result).toBeNull();
   });
 
-  // ----------------------------
-  // SET - stores data correctly
-  // ----------------------------
+ 
   it('should store weather data in localStorage', () => {
     const setSpy = jest.spyOn(Storage.prototype, 'setItem');
 
@@ -104,9 +94,7 @@ describe('Weather Cache Service', () => {
     expect(stored.timestamp).toBeDefined();
   });
 
-  // ----------------------------
-  // SET - handles storage failure
-  // ----------------------------
+ 
   it('should not throw when localStorage fails', () => {
     jest
       .spyOn(Storage.prototype, 'setItem')

@@ -43,11 +43,9 @@ export function buildWeatherTimeline(
   const baseIcon =
     current.weather_icons?.[0] ?? '';
 
-  /**
-   * IMPORTANT:
-   * WeatherStack does NOT reliably provide full historical + forecast data
-   * in free tier. We build a derived timeline for UI consistency.
-   */
+  
+  //  WeatherStack does NOT reliably provide full historical + forecast data in free tier. Build a derived timeline for UI consistency.
+ 
   const offsets = [-3, -2, -1, 0, 1, 2, 3];
 
   const timeline: WeatherDay[] = offsets.map((offset) => {
@@ -59,13 +57,10 @@ export function buildWeatherTimeline(
       displayLabel: getLabel(offset),
       type: getType(offset),
 
-      /**
-       * Real data only applies to current day.
-       * History + forecast are UI-derived placeholders.
-       */
+     
       temperature: isCurrent
         ? current.temperature
-        : current.temperature, // intentionally consistent baseline
+        : current.temperature, 
 
       description: baseDescription,
       icon: baseIcon,

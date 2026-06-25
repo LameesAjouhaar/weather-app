@@ -1,12 +1,11 @@
 import { env } from '../../../config/env';
 import type { WeatherApiResponse } from '../types/weather';
 import { weatherCacheService } from '../services/weatherCacheService';
+import { requestTimeout, cachePrefix } from '../../../config/constants';
 
-const CACHE_PREFIX = 'weather:current';
-const REQUEST_TIMEOUT_MS = 8000;
 
 function createCacheKey(location: string): string {
-  return `${CACHE_PREFIX}:${location.toLowerCase().trim()}`;
+  return `${cachePrefix}:${location.toLowerCase().trim()}`;
 }
 
 function buildUrl(location: string): string {
@@ -28,6 +27,8 @@ function createTimeoutSignal(timeoutMs: number) {
   };
 }
 
+// Convert unknown runtime failures into a consistent application level error shape for the UI layer.
+
 function normalizeError(error: unknown): Error {
   return new Error(
     error instanceof Error
@@ -47,13 +48,15 @@ export async function fetchWeather(
 
   const cacheKey = createCacheKey(trimmedLocation);
 
+  // Return cached data when available before making a network request.
+
   const cached = weatherCacheService.get(cacheKey);
   if (cached) {
     return cached;
   }
 
   const url = buildUrl(trimmedLocation);
-  const { signal, cancel } = createTimeoutSignal(REQUEST_TIMEOUT_MS);
+  const { signal, cancel } = createTimeoutSignal(requestTimeout);
 
   try {
     const response = await fetch(url, { signal });
@@ -63,6 +66,8 @@ export async function fetchWeather(
     }
 
     const data = await response.json();
+
+    // WeatherStack may return HTTP 200 responses that still contain API level errors in the payload.
 
     if (data?.error || data?.success === false) {
       throw new Error(

@@ -1,8 +1,7 @@
 import { memo } from 'react';
-import { SimpleGrid, Text } from '@chakra-ui/react';
+import { VStack, Text } from '@chakra-ui/react';
 import type { WeatherDay } from '../types/weather';
 import { WeatherCard } from './weatherCard';
-
 
 interface Props {
   days: WeatherDay[];
@@ -20,7 +19,8 @@ export const WeatherGrid = memo(function WeatherGrid({
   }
 
   return (
-    <SimpleGrid columns={{ base: 1, md: 2, lg: 3, }} spacing={4}>
+    
+    <VStack spacing={2} align="stretch" width="100%">
       {days.map((day) => {
         const isSelected = selectedDay?.id === day.id;
 
@@ -33,6 +33,6 @@ export const WeatherGrid = memo(function WeatherGrid({
           />
         );
       })}
-    </SimpleGrid>
+    </VStack>
   );
 });

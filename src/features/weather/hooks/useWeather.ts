@@ -8,6 +8,7 @@ import type {
 } from '../types/weather';
 import { defaultLocation } from '../../../config/constants';
 
+
 export function useWeather() {
   const [weather, setWeather] = useState<WeatherDetails | null>(null);
   const [selectedDay, setSelectedDay] = useState<WeatherDay | null>(null);
@@ -33,6 +34,8 @@ export function useWeather() {
       const weatherData = buildWeatherTimeline(response);
 
       setWeather(weatherData);
+
+      // Prefer current day if available, otherwise fallback to first timeline entry
 
       setSelectedDay(
         weatherData.timeline.find((item) => item.type === 'current') ??
